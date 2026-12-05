@@ -226,7 +226,6 @@ ${riderOptions}
 🛵 भेज दिया
 🎉 Delivered
 
-
 `;
 });
 document.getElementById('statOrders').innerText = keys.length;
