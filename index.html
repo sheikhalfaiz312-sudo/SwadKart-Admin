@@ -3,62 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SwadKart - Admin Panel</title>
+  <title>SwadKart Pro Admin</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-    body { margin: 0; background: #f1f2f6; padding-bottom: 40px; }
-    header { background: #2f3542; color: white; padding: 15px; text-align: center; }
+    body { margin: 0; background: #f1f2f6; padding-bottom: 50px; }
+    header { background: linear-gradient(135deg, #1e272e, #2f3542); color: white; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; }
     header h2 { margin: 0; font-size: 20px; }
-    .tabs { display: flex; background: #57606f; }
-    .tab { flex: 1; padding: 12px; text-align: center; color: white; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; }
-    .tab.active { background: #2f3542; border-bottom: 3px solid #2ed573; }
-    .container { padding: 15px; max-width: 600px; margin: auto; }
-    .box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 15px; }
-    input, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ced6e0; border-radius: 8px; font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; background: #2f3542; color: white; }
+    .stat-box { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; text-align: center; }
+    .stat-box h3 { margin: 0; font-size: 18px; color: #2ed573; }
+    .stat-box p { margin: 3px 0 0; font-size: 11px; color: #dfe4ea; }
+    .tabs { display: flex; background: #57606f; overflow-x: auto; }
+    .tab { flex: 1; padding: 12px 8px; text-align: center; color: white; font-weight: bold; font-size: 13px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .tab.active { background: #1e272e; border-bottom: 3px solid #2ed573; }
+    .container { padding: 14px; max-width: 650px; margin: auto; }
+    .box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    input, select { width: 100%; padding: 10px; margin: 7px 0; border: 1px solid #ced6e0; border-radius: 8px; font-size: 14px; }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #2ed573; color: white; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 5px; }
     .order-card { background: white; padding: 14px; border-radius: 10px; margin-bottom: 12px; border-left: 5px solid #ffa502; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
-    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: bold; background: #ffeaa7; color: #d35400; }
-    .action-btns { display: flex; gap: 8px; margin-top: 10px; }
-    .sm-btn { flex: 1; padding: 8px; border: none; border-radius: 6px; color: white; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; background: #ffeaa7; color: #d35400; }
+    .action-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .sm-btn { padding: 8px 4px; border: none; border-radius: 6px; color: white; font-weight: bold; cursor: pointer; font-size: 12px; }
   </style>
 </head>
 <body>
 
 <header>
-  <h2>👑 SwadKart Admin Panel</h2>
-  <p style="margin:4px 0 0; font-size:12px; color:#dfe4ea;">लाइव ऑर्डर्स और मेनू कंट्रोल</p>
+  <h2>👑 SwadKart Master Admin</h2>
+  <p style="margin:3px 0 0; font-size:11px; color:#2ed573;">● लाइव सिस्टम एक्टिव</p>
 </header>
+
+<div class="stats">
+  <div class="stat-box">
+    <h3 id="statOrders">0</h3>
+    <p>कुल ऑर्डर्स</p>
+  </div>
+  <div class="stat-box">
+    <h3 id="statSales">₹0</h3>
+    <p>कुल बिक्री</p>
+  </div>
+  <div class="stat-box">
+    <h3 id="statProfit">₹0</h3>
+    <p>अनुमानित कमाई</p>
+  </div>
+</div>
 
 <div class="tabs">
   <div class="tab active" onclick="showTab('ordersTab', this)">📦 लाइव ऑर्डर्स</div>
-  <div class="tab" onclick="showTab('menuTab', this)">🍲 नया खाना जोड़ें</div>
+  <div class="tab" onclick="showTab('menuTab', this)">🍲 मेनू जोड़ें</div>
+  <div class="tab" onclick="showTab('hotelsTab', this)">🏨 होटल्स</div>
+  <div class="tab" onclick="showTab('deliveryTab', this)">🛵 डिलीवरी बॉय</div>
 </div>
 
 <div class="container">
-  <!-- लाइव ऑर्डर्स सेक्शन -->
   <div id="ordersTab">
-    <div id="ordersList"><p style="text-align:center; color:#747d8c;">ऑर्डर्स लोड हो रहे हैं...</p></div>
+    <div id="ordersList"><p style="text-align:center; color:#747d8c;">ऑर्डर्स चेक किए जा रहे हैं...</p></div>
   </div>
 
-  <!-- नया खाना जोड़ने का सेक्शन -->
   <div id="menuTab" style="display:none;">
     <div class="box">
-      <h3 style="margin-top:0;">➕ नया आइटम जोड़ें</h3>
-      <select id="kitchenType">
-        <option value="Personal Kitchen">⭐ SwadKart Personal Kitchen (खुद का)</option>
-        <option value="Partner Hotel">🏨 पार्टनर होटल / रेस्टोरेंट</option>
+      <h3 style="margin-top:0;">➕ नया खाना / डिश जोड़ें</h3>
+      <select id="menuHotelSelect">
+        <option value="SwadKart Personal Kitchen">⭐ SwadKart Personal Kitchen (खुद का)</option>
       </select>
-      <input type="text" id="hotelName" placeholder="किचन या होटल का नाम (जैसे: SwadKart Kitchen)">
-      <input type="text" id="dishName" placeholder="खाने का नाम (जैसे: मटर पनीर थाली)">
-      <input type="text" id="dishDesc" placeholder="विवरण (जैसे: 4 रोटी, दाल, चावल, सलाद)">
-      <input type="number" id="dishPrice" placeholder="कीमत ₹ में (जैसे: 130)">
-      <input type="url" id="dishImg" placeholder="फोटो लिंक (वैकल्पिक - खाली छोड़ सकते हैं)">
+      <select id="dishCategory">
+        <option value="Thali">🍱 स्पेशल थाली</option>
+        <option value="Biryani">🍛 बिरयानी और राइस</option>
+        <option value="FastFood">🍔 फास्ट फूड / चाइनीज</option>
+        <option value="Sweets">🍨 मिठाई और ड्रिंक्स</option>
+      </select>
+      <input type="text" id="dishName" placeholder="खाने का नाम (जैसे: शाही पनीर थाली)">
+      <input type="text" id="dishDesc" placeholder="विवरण (जैसे: 4 बटर रोटी, पनीर, दाल, राइस)">
+      <input type="number" id="dishPrice" placeholder="कीमत ₹ में (जैसे: 140)">
+      <input type="url" id="dishImg" placeholder="फोटो लिंक (वैकल्पिक)">
       <button class="btn" onclick="addMenuItem()">मेनू में सेव करें</button>
     </div>
-
     <div class="box">
-      <h3 style="margin-top:0;">📋 जुड़े हुए आइटम</h3>
-      <div id="menuList">लोड हो रहा है...</div>
+      <h3 style="margin-top:0;">📋 सभी जुड़े हुए आइटम</h3>
+      <div id="menuList">कोई आइटम नहीं</div>
+    </div>
+  </div>
+
+  <div id="hotelsTab" style="display:none;">
+    <div class="box">
+      <h3 style="margin-top:0;">🏨 नया होटल / रेस्टोरेंट जोड़ें</h3>
+      <input type="text" id="newHotelName" placeholder="होटल का नाम (जैसे: राजा भैया रेस्टोरेंट)">
+      <input type="tel" id="newHotelPhone" placeholder="होटल मालिक का मोबाइल नंबर">
+      <input type="number" id="newHotelComm" placeholder="कमीशन % (जैसे: 15)">
+      <input type="text" id="newHotelPass" placeholder="होटल लॉगिन पासवर्ड बनाएं (जैसे: 1234)">
+      <button class="btn" onclick="addHotel()">होटल रजिस्टर करें</button>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0;">🏢 जुड़े हुए होटल्स की लिस्ट</h3>
+      <div id="hotelsList">कोई होटल नहीं</div>
+    </div>
+  </div>
+
+  <div id="deliveryTab" style="display:none;">
+    <div class="box">
+      <h3 style="margin-top:0;">🛵 नया डिलीवरी बॉय जोड़ें</h3>
+      <input type="text" id="riderName" placeholder="डिलीवरी बॉय का नाम">
+      <input type="tel" id="riderPhone" placeholder="मोबाइल नंबर">
+      <input type="text" id="riderPass" placeholder="लॉगिन पासवर्ड (जैसे: 1122)">
+      <button class="btn" onclick="addRider()">डिलीवरी बॉय जोड़ें</button>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0;">🏍️ एक्टिव डिलीवरी टीम</h3>
+      <div id="ridersList">कोई डिलीवरी बॉय नहीं</div>
     </div>
   </div>
 </div>
@@ -79,111 +130,166 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
+  let lastOrderCount = -1;
+  let ridersCache = [];
 
   window.showTab = function(tabId, el) {
-    document.getElementById('ordersTab').style.display = 'none';
-    document.getElementById('menuTab').style.display = 'none';
+    ['ordersTab', 'menuTab', 'hotelsTab', 'deliveryTab'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
     document.getElementById(tabId).style.display = 'block';
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     el.classList.add('active');
   };
 
-  // 1. लाइव ऑर्डर्स देखना
+  function playBell() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.4);
+    } catch(e) {}
+  }
+
+  onValue(ref(db, 'riders'), (snap) => {
+    const rList = document.getElementById('ridersList');
+    rList.innerHTML = '';
+    ridersCache = [];
+    const data = snap.val();
+    if (!data) { rList.innerHTML = '<small>अभी कोई डिलीवरी बॉय नहीं है।</small>'; return; }
+    Object.keys(data).forEach(id => {
+      const r = data[id];
+      ridersCache.push(r.name);
+      rList.innerHTML += `<div style="padding:8px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+        <span>🛵 <b>${r.name}</b> (${r.phone}) | पासवर्ड: ${r.pass}</span>
+        <button onclick="delData('riders/${id}')" style="background:#ff4757; color:white; border:none; border-radius:4px; padding:3px 8px;">X</button>
+      </div>`;
+    });
+  });
+
+  onValue(ref(db, 'hotels'), (snap) => {
+    const hList = document.getElementById('hotelsList');
+    const select = document.getElementById('menuHotelSelect');
+    hList.innerHTML = '';
+    select.innerHTML = '<option value="SwadKart Personal Kitchen">⭐ SwadKart Personal Kitchen (खुद का)</option>';
+    const data = snap.val();
+    if (!data) { hList.innerHTML = '<small>अभी कोई पार्टनर होटल नहीं जुड़ा है।</small>'; return; }
+    Object.keys(data).forEach(id => {
+      const h = data[id];
+      select.innerHTML += `<option value="${h.name}">🏨 ${h.name}</option>`;
+      hList.innerHTML += `<div style="padding:8px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+        <div><b>🏨 ${h.name}</b> (${h.commission}% कमीशन)<br><small>📞 ${h.phone} | पासवर्ड: ${h.pass}</small></div>
+        <button onclick="delData('hotels/${id}')" style="background:#ff4757; color:white; border:none; border-radius:4px; padding:4px 8px;">हटाएं</button>
+      </div>`;
+    });
+  });
+
   onValue(ref(db, 'orders'), (snapshot) => {
     const list = document.getElementById('ordersList');
     list.innerHTML = '';
     const data = snapshot.val();
     if (!data) {
-      list.innerHTML = '<p style="text-align:center; color:#747d8c;">अभी कोई ऑर्डर नहीं आया है।</p>';
+      list.innerHTML = '<div class="box" style="text-align:center; color:#747d8c;">अभी कोई ऑर्डर नहीं आया है। कस्टमर ऐप से ऑर्डर होते ही यहाँ दिखेगा!</div>';
       return;
     }
-    Object.keys(data).reverse().forEach(id => {
+    const keys = Object.keys(data);
+    if (lastOrderCount !== -1 && keys.length > lastOrderCount) { playBell(); }
+    lastOrderCount = keys.length;
+
+    let totalSales = 0;
+    let totalProfit = 0;
+
+    keys.reverse().forEach(id => {
       const o = data[id];
-      const itemsText = o.items ? o.items.map(i => `${i.name} (₹${i.price})`).join(', ') : '';
-      list.innerHTML += `
-        <div class="order-card">
-          <div style="display:flex; justify-content:space-between;">
-            <b>👤 ${o.customerName}</b>
-            <span class="status-badge">${o.status}</span>
-          </div>
-          <p style="margin:5px 0; font-size:13px;">📞 <a href="tel:${o.customerPhone}">${o.customerPhone}</a> | 📍 ${o.address}</p>
-          <p style="margin:5px 0; font-size:14px; color:#2f3542;">🍲 <b>${itemsText}</b></p>
-          <p style="margin:5px 0; font-weight:bold; color:#2ed573;">कुल बिल: ₹${o.totalAmount} <span style="font-size:11px; color:#747d8c;">(${o.time || ''})</span></p>
-          <div class="action-btns">
-            <button class="sm-btn" style="background:#1e90ff;" onclick="updateStatus('${id}', 'Accepted')">Accept करें</button>
-            <button class="sm-btn" style="background:#ffa502;" onclick="updateStatus('${id}', 'Ready for Delivery')">Ready</button>
-            <button class="sm-btn" style="background:#2ed573;" onclick="updateStatus('${id}', 'Delivered')">Delivered</button>
-          </div>
-        </div>
-      `;
-    });
-  });
+      totalSales += Number(o.totalAmount || 0);
+      const isPersonal = o.items && o.items[0] && o.items[0].kitchen.includes('SwadKart');
+      totalProfit += isPersonal ? Number(o.totalAmount || 0) : Math.round(Number(o.totalAmount || 0) * 0.15);
 
-  window.updateStatus = function(id, status) {
-    update(ref(db, 'orders/' + id), { status: status });
-  };
+  const itemsText = o.items ? o.items.map(i => ${i.name} [${i.kitchen}] - ₹${i.price}).join('
+') : '';
+const riderOptions = ridersCache.map(rn => <option value="${rn}" ${o.deliveryBoy === rn ? 'selected' : ''}>🛵 ${rn}</option>).join('');
+list.innerHTML += `
 
-  // 2. नया खाना जोड़ना
-  window.addMenuItem = function() {
-    const type = document.getElementById('kitchenType').value;
-    const hotel = document.getElementById('hotelName').value.trim();
-    const name = document.getElementById('dishName').value.trim();
-    const desc = document.getElementById('dishDesc').value.trim();
-    const price = Number(document.getElementById('dishPrice').value);
-    const img = document.getElementById('dishImg').value.trim();
 
-    if (!hotel || !name || !price) {
-      alert('कृपया होटल का नाम, खाने का नाम और कीमत ज़रूर भरें!');
-      return;
-    }
+👤 ${o.customerName}
+${o.status}
+📞 \({o.customerPhone}</a> | 📍 \){o.address}
+${itemsText}
+कुल बिल: ₹\({o.totalAmount} <span style="font-size:11px; color:#747d8c;">(\){o.time || ''})
+-- डिलीवरी बॉय चुनें --
+${riderOptions}
+✅ Accept
+🛵 भेज दिया
+🎉 Delivered
 
-    const newItemRef = push(ref(db, 'menu'));
-    set(newItemRef, {
-      type: type,
-      hotelName: hotel,
-      name: name,
-      desc: desc || 'ताज़ा और स्वादिष्ट',
-      price: price,
-      image: img || ''
-    }).then(() => {
-      alert('✅ नया आइटम मेनू में जुड़ गया है!');
-      document.getElementById('dishName').value = '';
-      document.getElementById('dishDesc').value = '';
-      document.getElementById('dishPrice').value = '';
-      document.getElementById('dishImg').value = '';
-    });
-  };
 
-  // 3. जुड़े हुए आइटम देखना और हटाना
-  onValue(ref(db, 'menu'), (snapshot) => {
-    const mList = document.getElementById('menuList');
-    mList.innerHTML = '';
-    const data = snapshot.val();
-    if (!data) {
-      mList.innerHTML = '<p style="font-size:13px; color:#747d8c;">अभी कोई आइटम नहीं जोड़ा गया है।</p>';
-      return;
-    }
-    Object.keys(data).forEach(id => {
-      const item = data[id];
-      mList.innerHTML += `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:8px 0;">
-          <div>
-            <b>${item.name}</b> - ₹${item.price}<br>
-            <small style="color:#747d8c;">${item.hotelName} (${item.type})</small>
-          </div>
-          <button onclick="deleteItem('${id}')" style="background:#ff4757; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">हटाएं</button>
-        </div>
-      `;
-    });
-  });
+`;
+});
+document.getElementById('statOrders').innerText = keys.length;
+document.getElementById('statSales').innerText = '₹' + totalSales;
+document.getElementById('statProfit').innerText = '₹' + totalProfit;
+});
+window.updateStatus = (id, status) => update(ref(db, 'orders/' + id), { status });
+window.assignRider = (id, rider) => update(ref(db, 'orders/' + id), { deliveryBoy: rider, status: 'Out for Delivery' });
+window.delData = (path) => { if(confirm('क्या आप वाकई हटाना चाहते हैं?')) remove(ref(db, path)); };
+window.addMenuItem = function() {
+const hotel = document.getElementById('menuHotelSelect').value;
+const cat = document.getElementById('dishCategory').value;
+const name = document.getElementById('dishName').value.trim();
+const desc = document.getElementById('dishDesc').value.trim();
+const price = Number(document.getElementById('dishPrice').value);
+const img = document.getElementById('dishImg').value.trim();
+if (!name || !price) return alert('खाने का नाम और कीमत भरें!');
+set(push(ref(db, 'menu')), {
+type: hotel.includes('SwadKart') ? 'Personal Kitchen' : 'Partner Hotel',
+hotelName: hotel, category: cat, name, desc: desc || 'ताज़ा और स्वादिष्ट', price, image: img
+}).then(() => {
+alert('✅ खाना मेनू में जुड़ गया!');
+['dishName', 'dishDesc', 'dishPrice', 'dishImg'].forEach(i => document.getElementById(i).value = '');
+});
+};
+window.addHotel = function() {
+const name = document.getElementById('newHotelName').value.trim();
+const phone = document.getElementById('newHotelPhone').value.trim();
+const commission = Number(document.getElementById('newHotelComm').value) || 15;
+const pass = document.getElementById('newHotelPass').value.trim();
+if (!name || !phone || !pass) return alert('सभी जानकारी भरें!');
+set(push(ref(db, 'hotels')), { name, phone, commission, pass }).then(() => {
+alert('✅ नया होटल जुड़ गया!');
+['newHotelName', 'newHotelPhone', 'newHotelComm', 'newHotelPass'].forEach(i => document.getElementById(i).value = '');
+});
+};
+window.addRider = function() {
+const name = document.getElementById('riderName').value.trim();
+const phone = document.getElementById('riderPhone').value.trim();
+const pass = document.getElementById('riderPass').value.trim();
+if (!name || !phone || !pass) return alert('सभी जानकारी भरें!');
+set(push(ref(db, 'riders')), { name, phone, pass }).then(() => {
+alert('✅ डिलीवरी बॉय जुड़ गया!');
+['riderName', 'riderPhone', 'riderPass'].forEach(i => document.getElementById(i).value = '');
+});
+};
+onValue(ref(db, 'menu'), (snap) => {
+const mList = document.getElementById('menuList');
+mList.innerHTML = '';
+const data = snap.val();
+if (!data) { mList.innerHTML = 'अभी कोई आइटम नहीं है।'; return; }
+Object.keys(data).forEach(id => {
+const m = data[id];
+mList.innerHTML += <div style="padding:8px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between;"> <div><b>${m.name}</b> - ₹${m.price}<br><small>${m.hotelName} (${m.category || 'Food'})</small></div> <button onclick="delData('menu/${id}')" style="background:#ff4757; color:white; border:none; border-radius:4px; padding:4px 8px;">X</button> </div>;
+});
+});
 
-  window.deleteItem = function(id) {
-    if (confirm('क्या आप इस आइटम को हटाना चाहते हैं?')) {
-      remove(ref(db, 'menu/' + id));
-    }
-  };
-</script>
 
-</body>
-  </html>
-  
+
+### अपडेट करने के 3 आसान स्टेप:
+* **1.** ऊपर दिए गए पूरे कोड को कॉपी करें।
+* **2.** GitHub पर अपनी **`SwadKart-Admin`** रिपॉज़िटरी में जाकर `index.html` खोलें (या `Add file > Create new file` में `index.html` लिखें)।
+* **3.** कोड पेस्ट करके हरे रंग का **Commit changes** बटन दबा दें। 30 सेकंड में आपका नया **Master Admin Dashboard** लाइव हो जाएगा!
+
+<FollowUp>
+इसे सेव करके `https://sheikhalfaiz312-sudo.github.io/SwadKart-Admin/` खोलें और बताएं कि क्या नया **Master Admin** (कमाई, मेनू, होटल्स और डिलीवरी बॉय के टैब्स के साथ) स्क्रीन पर दिखने लगा है?
+</FollowUp>
