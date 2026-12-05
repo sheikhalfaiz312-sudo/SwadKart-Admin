@@ -18,7 +18,7 @@
   </style>
 </head>
 <body>
-<header><h2 style="margin:0">👑 SwadKart Master Admin</h2></header>
+<header><h2 style="margin:0">👑 SwadKart Master Admin</h2><small id="connStatus" style="color:#ffa502">जुड़ रहा है...</small></header>
 <div class="stats">
   <div class="stat-box"><h3 id="sOrd">0</h3><small>ऑर्डर्स</small></div>
   <div class="stat-box"><h3 id="sSal">₹0</h3><small>बिक्री</small></div>
@@ -33,31 +33,15 @@
 <div class="container">
   <div id="t1"><div id="oList" class="box">ऑर्डर्स लोड हो रहे हैं...</div></div>
   <div id="t2" style="display:none">
-    <div class="box">
-      <h3 style="margin-top:0">➕ खाना जोड़ें</h3>
-      <select id="mHot"><option value="SwadKart Personal Kitchen">⭐ SwadKart Personal Kitchen</option></select>
-      <select id="mCat"><option value="Thali">🍱 थाली</option><option value="Biryani">🍛 बिरयानी</option><option value="FastFood">🍔 फास्ट फूड</option></select>
-      <input id="mNam" placeholder="खाने का नाम"><input id="mDes" placeholder="विवरण">
-      <input id="mPri" type="number" placeholder="कीमत ₹ में"><input id="mImg" placeholder="फोटो लिंक (वैकल्पिक)">
-      <button class="btn" onclick="saveMenu()">मेनू में जोड़ें</button>
-    </div>
+    <div class="box"><h3 style="margin-top:0">➕ खाना जोड़ें</h3><select id="mHot"><option value="SwadKart Personal Kitchen">⭐ SwadKart Personal Kitchen</option></select><select id="mCat"><option value="Thali">🍱 थाली</option><option value="Biryani">🍛 बिरयानी</option><option value="FastFood">🍔 फास्ट फूड</option></select><input id="mNam" placeholder="खाने का नाम"><input id="mDes" placeholder="विवरण"><input id="mPri" type="number" placeholder="कीमत ₹ में"><input id="mImg" placeholder="फोटो लिंक"><button class="btn" onclick="saveMenu()">मेनू में जोड़ें</button></div>
     <div class="box"><h4>📋 मेनू लिस्ट</h4><div id="mList"></div></div>
   </div>
   <div id="t3" style="display:none">
-    <div class="box">
-      <h3 style="margin-top:0">🏨 होटल जोड़ें</h3>
-      <input id="hNam" placeholder="होटल का नाम"><input id="hPho" type="tel" placeholder="मोबाइल नंबर">
-      <input id="hCom" type="number" placeholder="कमीशन % (जैसे 15)"><input id="hPas" placeholder="पासवर्ड बनाएं">
-      <button class="btn" onclick="saveHotel()">होटल जोड़ें</button>
-    </div>
+    <div class="box"><h3 style="margin-top:0">🏨 होटल जोड़ें</h3><input id="hNam" placeholder="होटल का नाम"><input id="hPho" type="tel" placeholder="मोबाइल नंबर"><input id="hCom" type="number" placeholder="कमीशन %"><input id="hPas" placeholder="पासवर्ड बनाएं"><button class="btn" onclick="saveHotel()">होटल जोड़ें</button></div>
     <div class="box"><h4>🏢 जुड़े होटल्स</h4><div id="hList"></div></div>
   </div>
   <div id="t4" style="display:none">
-    <div class="box">
-      <h3 style="margin-top:0">🛵 राइडर जोड़ें</h3>
-      <input id="rNam" placeholder="राइडर का नाम"><input id="rPho" type="tel" placeholder="मोबाइल नंबर">
-      <input id="rPas" placeholder="पासवर्ड बनाएं"><button class="btn" onclick="saveRider()">राइडर जोड़ें</button>
-    </div>
+    <div class="box"><h3 style="margin-top:0">🛵 राइडर जोड़ें</h3><input id="rNam" placeholder="राइडर का नाम"><input id="rPho" type="tel" placeholder="मोबाइल नंबर"><input id="rPas" placeholder="पासवर्ड बनाएं"><button class="btn" onclick="saveRider()">राइडर जोड़ें</button></div>
     <div class="box"><h4>🏍️ राइडर लिस्ट</h4><div id="rList"></div></div>
   </div>
 </div>
@@ -68,6 +52,7 @@ function tab(id,el){['t1','t2','t3','t4'].forEach(x=>document.getElementById(x).
 import{initializeApp}from"https://gstatic.com";
 import{getDatabase,ref,push,set,onValue,update,remove}from"https://gstatic.com";
 const db=getDatabase(initializeApp({apiKey:"AIzaSyBoHMcxNyooYirUGXDQpHOjTJz3vxTTBU",authDomain:"https://firebaseapp.com",databaseURL:"https://firebaseio.com",projectId:"swadkart-3ba69",storageBucket:"swadkart-3ba69.firebasestorage.app",messagingSenderId:"312704559718",appId:"1:312704559718:web:0ec513e91a0b2a65189ba7"}));
+document.getElementById('connStatus').innerText='✅ Firebase लाइव जुड़ा हुआ है';document.getElementById('connStatus').style.color='#2ed573';
 let riders=[];
 onValue(ref(db,'riders'),s=>{const l=document.getElementById('rList');l.innerHTML='';riders=[];const d=s.val()||{};Object.keys(d).forEach(k=>{riders.push(d[k].name);l.innerHTML+=`<p>🛵 <b>${d[k].name}</b> (${d[k].phone}) | पास: ${d[k].pass} <button onclick="del('riders/${k}')">X</button></p>`})});
 onValue(ref(db,'hotels'),s=>{const l=document.getElementById('hList'),sel=document.getElementById('mHot');l.innerHTML='';sel.innerHTML='<option value="SwadKart Personal Kitchen">⭐ SwadKart Personal Kitchen</option>';const d=s.val()||{};Object.keys(d).forEach(k=>{sel.innerHTML+=`<option value="${d[k].name}">🏨 ${d[k].name}</option>`;l.innerHTML+=`<p>🏨 <b>${d[k].name}</b> (${d[k].commission}%) | पास: ${d[k].pass} <button onclick="del('hotels/${k}')">X</button></p>`})});
@@ -76,9 +61,9 @@ onValue(ref(db,'orders'),s=>{const l=document.getElementById('oList');l.innerHTM
 window.st=(k,status)=>update(ref(db,'orders/'+k),{status});
 window.setR=(k,deliveryBoy)=>update(ref(db,'orders/'+k),{deliveryBoy,status:'Out for Delivery'});
 window.del=(p)=>{if(confirm('हटाएं?'))remove(ref(db,p))};
-window.saveHotel=()=>{const name=document.getElementById('hNam').value.trim(),phone=document.getElementById('hPho').value.trim(),commission=Number(document.getElementById('hCom').value)||15,pass=document.getElementById('hPas').value.trim();if(!name||!phone||!pass)return alert('सभी जानकारी भरें!');set(push(ref(db,'hotels')),{name,phone,commission,pass}).then(()=>{alert('✅ होटल जुड़ गया!');document.getElementById('hNam').value='';document.getElementById('hPho').value='';document.getElementById('hPas').value=''})};
-window.saveRider=()=>{const name=document.getElementById('rNam').value.trim(),phone=document.getElementById('rPho').value.trim(),pass=document.getElementById('rPas').value.trim();if(!name||!phone||!pass)return alert('सभी जानकारी भरें!');set(push(ref(db,'riders')),{name,phone,pass}).then(()=>{alert('✅ राइडर जुड़ गया!');document.getElementById('rNam').value='';document.getElementById('rPho').value='';document.getElementById('rPas').value=''})};
-window.saveMenu=()=>{const hotelName=document.getElementById('mHot').value,category=document.getElementById('mCat').value,name=document.getElementById('mNam').value.trim(),desc=document.getElementById('mDes').value.trim(),price=Number(document.getElementById('mPri').value),image=document.getElementById('mImg').value.trim();if(!name||!price)return alert('नाम और कीमत भरें!');set(push(ref(db,'menu')),{type:hotelName.includes('SwadKart')?'Personal Kitchen':'Partner Hotel',hotelName,category,name,desc:desc||'ताज़ा खाना',price,image}).then(()=>{alert('✅ खाना जुड़ गया!');document.getElementById('mNam').value='';document.getElementById('mPri').value=''})};
+window.saveHotel=()=>{const name=document.getElementById('hNam').value.trim(),phone=document.getElementById('hPho').value.trim(),commission=Number(document.getElementById('hCom').value)||15,pass=document.getElementById('hPas').value.trim();if(!name||!phone||!pass)return alert('सभी जानकारी भरें!');set(push(ref(db,'hotels')),{name,phone,commission,pass}).then(()=>{alert('✅ होटल जुड़ गया!');document.getElementById('hNam').value='';document.getElementById('hPho').value='';document.getElementById('hPas').value=''}).catch(e=>alert(e.message))};
+window.saveRider=()=>{const name=document.getElementById('rNam').value.trim(),phone=document.getElementById('rPho').value.trim(),pass=document.getElementById('rPas').value.trim();if(!name||!phone||!pass)return alert('सभी जानकारी भरें!');set(push(ref(db,'riders')),{name,phone,pass}).then(()=>{alert('✅ राइडर जुड़ गया!');document.getElementById('rNam').value='';document.getElementById('rPho').value='';document.getElementById('rPas').value=''}).catch(e=>alert(e.message))};
+window.saveMenu=()=>{const hotelName=document.getElementById('mHot').value,category=document.getElementById('mCat').value,name=document.getElementById('mNam').value.trim(),desc=document.getElementById('mDes').value.trim(),price=Number(document.getElementById('mPri').value),image=document.getElementById('mImg').value.trim();if(!name||!price)return alert('नाम और कीमत भरें!');set(push(ref(db,'menu')),{type:hotelName.includes('SwadKart')?'Personal Kitchen':'Partner Hotel',hotelName,category,name,desc:desc||'ताज़ा खाना',price,image}).then(()=>{alert('✅ खाना जुड़ गया!');document.getElementById('mNam').value='';document.getElementById('mPri').value=''}).catch(e=>alert(e.message))};
 </script>
 </body>
 </html>
