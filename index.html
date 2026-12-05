@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwadKart - Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f1f2f6; padding-bottom: 40px; }
+    header { background: #2f3542; color: white; padding: 15px; text-align: center; }
+    header h2 { margin: 0; font-size: 20px; }
+    .tabs { display: flex; background: #57606f; }
+    .tab { flex: 1; padding: 12px; text-align: center; color: white; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab.active { background: #2f3542; border-bottom: 3px solid #2ed573; }
+    .container { padding: 15px; max-width: 600px; margin: auto; }
+    .box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    input, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ced6e0; border-radius: 8px; font-size: 14px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #2ed573; color: white; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 5px; }
+    .order-card { background: white; padding: 14px; border-radius: 10px; margin-bottom: 12px; border-left: 5px solid #ffa502; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: bold; background: #ffeaa7; color: #d35400; }
+    .action-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .sm-btn { flex: 1; padding: 8px; border: none; border-radius: 6px; color: white; font-weight: bold; cursor: pointer; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>👑 SwadKart Admin Panel</h2>
+  <p style="margin:4px 0 0; font-size:12px; color:#dfe4ea;">लाइव ऑर्डर्स और मेनू कंट्रोल</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('ordersTab', this)">📦 लाइव ऑर्डर्स</div>
+  <div class="tab" onclick="showTab('menuTab', this)">🍲 नया खाना जोड़ें</div>
+</div>
+
+<div class="container">
+  <!-- लाइव ऑर्डर्स सेक्शन -->
+  <div id="ordersTab">
+    <div id="ordersList"><p style="text-align:center; color:#747d8c;">ऑर्डर्स लोड हो रहे हैं...</p></div>
+  </div>
+
+  <!-- नया खाना जोड़ने का सेक्शन -->
+  <div id="menuTab" style="display:none;">
+    <div class="box">
+      <h3 style="margin-top:0;">➕ नया आइटम जोड़ें</h3>
+      <select id="kitchenType">
+        <option value="Personal Kitchen">⭐ SwadKart Personal Kitchen (खुद का)</option>
+        <option value="Partner Hotel">🏨 पार्टनर होटल / रेस्टोरेंट</option>
+      </select>
+      <input type="text" id="hotelName" placeholder="किचन या होटल का नाम (जैसे: SwadKart Kitchen)">
+      <input type="text" id="dishName" placeholder="खाने का नाम (जैसे: मटर पनीर थाली)">
+      <input type="text" id="dishDesc" placeholder="विवरण (जैसे: 4 रोटी, दाल, चावल, सलाद)">
+      <input type="number" id="dishPrice" placeholder="कीमत ₹ में (जैसे: 130)">
+      <input type="url" id="dishImg" placeholder="फोटो लिंक (वैकल्पिक - खाली छोड़ सकते हैं)">
+      <button class="btn" onclick="addMenuItem()">मेनू में सेव करें</button>
+    </div>
+
+    <div class="box">
+      <h3 style="margin-top:0;">📋 जुड़े हुए आइटम</h3>
+      <div id="menuList">लोड हो रहा है...</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, push, set, onValue, update, remove } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBoHMcxNyooYirUGXDQpHOjTJz3vxTTBU",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "swadkart-3ba69",
+    storageBucket: "swadkart-3ba69.firebasestorage.app",
+    messagingSenderId: "312704559718",
+    appId: "1:312704559718:web:0ec513e91a0b2a65189ba7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  window.showTab = function(tabId, el) {
+    document.getElementById('ordersTab').style.display = 'none';
+    document.getElementById('menuTab').style.display = 'none';
+    document.getElementById(tabId).style.display = 'block';
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  };
+
+  // 1. लाइव ऑर्डर्स देखना
+  onValue(ref(db, 'orders'), (snapshot) => {
+    const list = document.getElementById('ordersList');
+    list.innerHTML = '';
+    const data = snapshot.val();
+    if (!data) {
+      list.innerHTML = '<p style="text-align:center; color:#747d8c;">अभी कोई ऑर्डर नहीं आया है।</p>';
+      return;
+    }
+    Object.keys(data).reverse().forEach(id => {
+      const o = data[id];
+      const itemsText = o.items ? o.items.map(i => `${i.name} (₹${i.price})`).join(', ') : '';
+      list.innerHTML += `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between;">
+            <b>👤 ${o.customerName}</b>
+            <span class="status-badge">${o.status}</span>
+          </div>
+          <p style="margin:5px 0; font-size:13px;">📞 <a href="tel:${o.customerPhone}">${o.customerPhone}</a> | 📍 ${o.address}</p>
+          <p style="margin:5px 0; font-size:14px; color:#2f3542;">🍲 <b>${itemsText}</b></p>
+          <p style="margin:5px 0; font-weight:bold; color:#2ed573;">कुल बिल: ₹${o.totalAmount} <span style="font-size:11px; color:#747d8c;">(${o.time || ''})</span></p>
+          <div class="action-btns">
+            <button class="sm-btn" style="background:#1e90ff;" onclick="updateStatus('${id}', 'Accepted')">Accept करें</button>
+            <button class="sm-btn" style="background:#ffa502;" onclick="updateStatus('${id}', 'Ready for Delivery')">Ready</button>
+            <button class="sm-btn" style="background:#2ed573;" onclick="updateStatus('${id}', 'Delivered')">Delivered</button>
+          </div>
+        </div>
+      `;
+    });
+  });
+
+  window.updateStatus = function(id, status) {
+    update(ref(db, 'orders/' + id), { status: status });
+  };
+
+  // 2. नया खाना जोड़ना
+  window.addMenuItem = function() {
+    const type = document.getElementById('kitchenType').value;
+    const hotel = document.getElementById('hotelName').value.trim();
+    const name = document.getElementById('dishName').value.trim();
+    const desc = document.getElementById('dishDesc').value.trim();
+    const price = Number(document.getElementById('dishPrice').value);
+    const img = document.getElementById('dishImg').value.trim();
+
+    if (!hotel || !name || !price) {
+      alert('कृपया होटल का नाम, खाने का नाम और कीमत ज़रूर भरें!');
+      return;
+    }
+
+    const newItemRef = push(ref(db, 'menu'));
+    set(newItemRef, {
+      type: type,
+      hotelName: hotel,
+      name: name,
+      desc: desc || 'ताज़ा और स्वादिष्ट',
+      price: price,
+      image: img || ''
+    }).then(() => {
+      alert('✅ नया आइटम मेनू में जुड़ गया है!');
+      document.getElementById('dishName').value = '';
+      document.getElementById('dishDesc').value = '';
+      document.getElementById('dishPrice').value = '';
+      document.getElementById('dishImg').value = '';
+    });
+  };
+
+  // 3. जुड़े हुए आइटम देखना और हटाना
+  onValue(ref(db, 'menu'), (snapshot) => {
+    const mList = document.getElementById('menuList');
+    mList.innerHTML = '';
+    const data = snapshot.val();
+    if (!data) {
+      mList.innerHTML = '<p style="font-size:13px; color:#747d8c;">अभी कोई आइटम नहीं जोड़ा गया है।</p>';
+      return;
+    }
+    Object.keys(data).forEach(id => {
+      const item = data[id];
+      mList.innerHTML += `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:8px 0;">
+          <div>
+            <b>${item.name}</b> - ₹${item.price}<br>
+            <small style="color:#747d8c;">${item.hotelName} (${item.type})</small>
+          </div>
+          <button onclick="deleteItem('${id}')" style="background:#ff4757; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">हटाएं</button>
+        </div>
+      `;
+    });
+  });
+
+  window.deleteItem = function(id) {
+    if (confirm('क्या आप इस आइटम को हटाना चाहते हैं?')) {
+      remove(ref(db, 'menu/' + id));
+    }
+  };
+</script>
+
+</body>
+  </html>
+  
